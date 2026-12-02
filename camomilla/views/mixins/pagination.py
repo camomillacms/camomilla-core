@@ -1,14 +1,15 @@
 from rest_framework.response import Response
 from django.db.models import Q
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.contrib.postgres.search import SearchVector, SearchQuery, TrigramSimilarity
 from camomilla.utils.query_parser import ConditionParser
-from django.db import connection
 from django.utils.module_loading import import_string
 
 
 class TrigramSearchMixin:
     def handle_search(self, list_handler=None, search_fields=None):
+        # Imported here so psycopg is only required by projects using this mixin.
+        from django.contrib.postgres.search import TrigramSimilarity
+
         list_handler = list_handler if list_handler is not None else self.get_queryset()
         search_string = self.request.GET.get("search", None)
         search_fields = search_fields or getattr(self, "search_fields", [])
@@ -84,17 +85,10 @@ class PaginateStackMixin:
         search_string = self.request.GET.get("search", None)
         search_fields = search_fields or getattr(self, "search_fields", [])
         if search_string and len(search_fields) > 0:
-            # Use the active connection vendor instead of relying only on settings.
-            # This is safer in test contexts where settings may have been mutated.
-            if connection.vendor != "postgresql":
-                filter_statement = Q()
-                for field in search_fields:
-                    filter_statement |= Q(**{field + "__icontains": search_string})
-                return list_handler.filter(filter_statement)
-            else:
-                return list_handler.annotate(
-                    search=SearchVector(*search_fields),
-                ).filter(search=SearchQuery(search_string))
+            filter_statement = Q()
+            for field in search_fields:
+                filter_statement |= Q(**{field + "__icontains": search_string})
+            return list_handler.filter(filter_statement)
 
         return list_handler
 

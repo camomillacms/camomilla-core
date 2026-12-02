@@ -10,13 +10,10 @@ from camomilla.serializers import (
     MediaSerializer,
 )
 from camomilla.views.base import BaseModelViewset
-from camomilla.views.mixins import (
-    BulkDeleteMixin,
-    TrigramSearchMixin,
-)
+from camomilla.views.mixins import BulkDeleteMixin
 
 
-class MediaFolderViewSet(TrigramSearchMixin, BaseModelViewset):
+class MediaFolderViewSet(BaseModelViewset):
     model = MediaFolder
     serializer_class = MediaFolderSerializer
     items_per_page = 18
@@ -63,7 +60,6 @@ class MediaFolderViewSet(TrigramSearchMixin, BaseModelViewset):
 
 class MediaViewSet(
     BulkDeleteMixin,
-    TrigramSearchMixin,
     BaseModelViewset,
 ):
     queryset = Media.objects.all()

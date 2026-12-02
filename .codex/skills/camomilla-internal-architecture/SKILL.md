@@ -54,7 +54,7 @@ camomilla/
 │   └── utils.py         # Factory: build_standard_model_serializer(), get_editable_bases()
 ├── views/               # DRF ViewSets
 │   ├── base/            # BaseModelViewset (composition of 4 mixins + ModelViewSet)
-│   ├── mixins/          # PaginateStackMixin, OptimViewMixin, BulkDeleteMixin, TrigramSearchMixin (PostgreSQL trigram search lives in pagination.py), etc.
+│   ├── mixins/          # PaginateStackMixin, OptimViewMixin, BulkDeleteMixin, TrigramSearchMixin (opt-in, PostgreSQL-only; list search is an `icontains` filter in pagination.py), etc.
 │   ├── pages.py         # PageViewSet (CRUD + draft/publish/schedule/preview/render/revisions/revert actions); pages_router + pages_router_preview (share _resolve_route_request)
 │   └── decorators.py    # @active_lang(), @staff_excluded_cache()
 ├── managers/            # Custom QuerySets and Managers (PageQuerySet, UrlNodeManager). NB: DraftQuerySet lives in models/draft.py, not here
@@ -649,7 +649,7 @@ make clean             # remove artifacts
 
 5. **Don't use `pip install`.** The project uses `uv`. Use `make install` or `uv sync --dev`.
 
-6. **Don't ignore multi-database support.** Tests run on SQLite, PostgreSQL, and MySQL. Some features (trigram search, `SearchVector`) are PostgreSQL-only and have fallbacks for other DBs. Verify your code works on SQLite.
+6. **Don't ignore multi-database support.** Tests run on SQLite, PostgreSQL, and MySQL. List search (`PaginateStackMixin.handle_search`) is a plain `icontains` filter, so it behaves the same on every DB. `TrigramSearchMixin` is PostgreSQL-only, opt-in for downstream projects, and not used by camomilla's own views. Verify your code works on SQLite.
 
 7. **Don't use factory libraries in tests.** The project creates objects via direct ORM. Don't introduce `factory_boy` or similar.
 
