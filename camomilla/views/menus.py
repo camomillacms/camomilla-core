@@ -81,7 +81,11 @@ class MenuViewSet(BaseModelViewset):
     @action(detail=False, methods=["get"], url_path="search_urlnode")
     def search_urlnode(self, request, *args, **kwargs):
         url_node = request.GET.get("q", "")
-        qs = UrlNode.objects.filter(permalink__icontains=url_node).order_by("permalink")
+        qs = (
+            UrlNode.objects.prefetch_related(*UrlNode.objects.related_names)
+            .filter(permalink__icontains=url_node)
+            .order_by("permalink")
+        )
         return Response(UrlNodeSerializer(qs, many=True).data)
 
 
