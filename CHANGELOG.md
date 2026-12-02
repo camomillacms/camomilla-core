@@ -2,6 +2,18 @@
 
 <!-- version list -->
 
+## v6.7.3 (2026-12-02)
+
+### Bug Fixes
+
+- Optimize search_urlnode query ([#52](https://github.com/camomillacms/camomilla-core/pull/52),
+  [`8f69668`](https://github.com/camomillacms/camomilla-core/commit/8f69668d01a18133c90e31f820be45eb4996c50e))
+
+- **search**: Replace full-text and trigram search with icontains
+  ([#53](https://github.com/camomillacms/camomilla-core/pull/53),
+  [`318e310`](https://github.com/camomillacms/camomilla-core/commit/318e3102dabd66142ae60c93edd3f9a6c9522bab))
+
+
 ## v6.7.2 (2026-09-03)
 
 ### Bug Fixes
